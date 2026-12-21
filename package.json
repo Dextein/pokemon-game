@@ -1,0 +1,6 @@
+{
+  "name": "subqmon",
+  "private": true,
+  "type": "module",
+  "description": "Mini jogo estilo Pokémon em canvas, servido no localhost."
+}

@@ -1,0 +1,124 @@
+:root {
+  --bg: #10151f;
+  --ink: #f3ead8;
+  --muted: #a9b4c6;
+  --accent: #ffcb69;
+  --accent-deep: #7a4b12;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 26px;
+  background:
+    radial-gradient(1100px 700px at 50% -10%, #2a3a55 0%, #10151f 62%),
+    #10151f;
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.cabecalho {
+  width: min(100%, 1000px);
+  display: grid;
+  gap: 16px;
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 18px;
+  padding: 0 8px;
+}
+
+.logo {
+  font-size: clamp(24px, 4vw, 34px);
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--accent);
+  text-shadow: 0 3px 0 var(--accent-deep);
+}
+
+.logo-mark {
+  color: #f26b5e;
+  text-shadow: 0 3px 0 #6d241d;
+}
+
+.tagline {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ecra {
+  position: relative;
+  padding: 14px;
+  border: 3px solid #38465e;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #273449, #151c29);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  background: #000;
+  image-rendering: pixelated;
+  outline: none;
+}
+
+.comandos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 2px 6px;
+  border: 1px solid #3a4963;
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  background: #232e42;
+  color: #e8eef8;
+  font-family: inherit;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  body {
+    padding: 14px;
+  }
+
+  .ecra {
+    padding: 8px;
+    border-radius: 14px;
+  }
+
+  .comandos {
+    gap: 6px 12px;
+    font-size: 12px;
+  }
+}

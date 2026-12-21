@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SubQmon · Aventura em Sávatown</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="cabecalho">
+    <header class="topo">
+      <div class="logo"><span class="logo-mark">◓</span> SubQmon</div>
+      <p class="tagline">Uma mini-aventura de monstros de bolso, feita para o browser.</p>
+    </header>
+
+    <section class="ecra">
+      <canvas id="game" width="640" height="480" aria-label="Jogo SubQmon"></canvas>
+    </section>
+
+    <footer class="comandos">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> mover</span>
+      <span><kbd>E</kbd> interagir / confirmar</span>
+      <span><kbd>Q</kbd> voltar</span>
+      <span><kbd>M</kbd> som</span>
+    </footer>
+  </main>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>
