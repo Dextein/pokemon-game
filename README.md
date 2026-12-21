@@ -1,20 +1,22 @@
 # SubQmon · Aventura em Sávatown
 
-Mini-jogo de aventura e combate por turnos inspirado nos clássicos jogos de monstros de bolso.
-Feito só com HTML, CSS e JavaScript em canvas (sem bibliotecas, sem imagens externas).
+Mini-jogo estilo Pokémon feito só com HTML, CSS e JavaScript em canvas, sem bibliotecas nem imagens externas. Exploras Sávatown e a Rota 1, escolhes um parceiro inicial, combates por turnos e capturas SubQmons.
 
-## Como abrir no localhost
+## Jogar online
 
-No diretório do projeto:
+▶ **https://pokemon-game-6e7.pages.dev**
+
+## Correr localmente
+
+O jogo usa módulos ES, por isso precisa de um servidor estático:
 
 ```powershell
 python -m http.server 8080
+# ou
+npx serve
 ```
 
 Depois abre <http://127.0.0.1:8080> no browser.
-(Também serve qualquer outro servidor estático, por exemplo `npx serve`.)
-
-> É preciso um servidor local: o jogo usa módulos de JavaScript, que não carregam via `file://`.
 
 ## Controlos
 
@@ -25,23 +27,24 @@ Depois abre <http://127.0.0.1:8080> no browser.
 | `Q` (ou `Esc`) | Voltar |
 | `M` | Ligar / desligar o som |
 
-## O que há no jogo
-
-- Mapa de Sávatown e da Rota 1, com vila, lago, relva alta e edifícios.
-- Três parceiros iniciais: **Chamito** (fogo), **Aquino** (água) e **Brasito** (planta).
-- Combates por turnos com tipos, golpes críticos, experiência e subida de nível.
-- Captura com **SubQ Bolas**, poções, equipa até 6 monstros e troca em combate.
-- 9 espécies de SubQmon, encontros aleatórios na relva alta e cura no Centro SubQ.
-- Diálogos com os habitantes, placas e itens escondidos pelo mapa.
-
 ## Estrutura
 
 ```
 index.html      página do jogo
 style.css       moldura e layout
-js/data.js      tipos, ataques, criaturas e construção do mapa
-js/draw.js      desenho do cenário, personagens, monstros e UI
+js/data.js      tipos, ataques, criaturas e mapa
+js/draw.js      desenho do cenário, personagens e UI
 js/battle.js    lógica e ecrã de combate
-js/game.js      motor: entrada, som, mundo, diálogos e arranque
+js/game.js      motor: entrada, som, mundo e diálogos
 favicon.svg     ícone
 ```
+
+## Deploy
+
+Site estático, sem passo de build. Pasta de saída: `dist/` (cópia de `index.html`, `style.css`, `favicon.svg` e `js/`).
+
+```powershell
+npx wrangler@3 pages deploy dist --project-name pokemon-game --branch main
+```
+
+Código-fonte: <https://github.com/Dextein/pokemon-game>
