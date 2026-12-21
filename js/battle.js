@@ -5,8 +5,10 @@ import {
   clamp,
   drawBall,
   drawBox,
+  drawCursor,
   drawHpBar,
   drawMonster,
+  drawPartyScreen,
   drawText,
   drawTypeChip,
   drawXpBar,
@@ -30,16 +32,6 @@ function gridMove(index, cols, count, dx, dy) {
 function wrap(index, count) {
   if (count <= 0) return 0;
   return ((index % count) + count) % count;
-}
-
-function drawCursor(ctx, x, y, color = '#c95b32') {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(x, y - 6);
-  ctx.lineTo(x + 9, y);
-  ctx.lineTo(x, y + 6);
-  ctx.closePath();
-  ctx.fill();
 }
 
 export class Battle {
@@ -615,7 +607,7 @@ export class Battle {
 
   drawPanel(ctx, time) {
     if (this.menu && this.menu.kind === 'party') {
-      this.drawPartyScreen(ctx);
+      drawPartyScreen(ctx, this.game.party, this.game.activeIndex, this.menu.index, { time: this.time });
       return;
     }
 
@@ -701,43 +693,4 @@ export class Battle {
     }
   }
 
-  drawPartyScreen(ctx) {
-    ctx.fillStyle = 'rgba(8, 12, 16, 0.55)';
-    ctx.fillRect(0, 0, 640, 480);
-
-    drawBox(ctx, 40, 52, 560, 392);
-
-    drawText(ctx, 'A tua equipa', 64, 72, { size: 20 });
-    drawText(ctx, 'E escolhe · Q volta', 576, 78, { size: 10, align: 'right', color: '#8a7a5a', weight: '400' });
-
-    const m = this.menu;
-    this.game.party.forEach((mon, i) => {
-      const y = 104 + i * 52;
-      const sel = m.index === i;
-      const active = i === this.game.activeIndex;
-
-      roundRect(ctx, 60, y, 520, 44, 8);
-      ctx.fillStyle = sel ? 'rgba(255, 203, 105, 0.45)' : 'rgba(255, 255, 255, 0.35)';
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = sel ? '#3a2e1f' : 'rgba(58, 46, 31, 0.25)';
-      ctx.stroke();
-
-      drawMonster(ctx, mon.species, 92, y + 38, 32, { facing: 'right', time: this.time + i });
-      drawText(ctx, mon.species.name, 124, y + 8, { size: 14 });
-      drawText(ctx, `Nv. ${mon.level}`, 124, y + 26, { size: 10, color: '#6a5a42' });
-
-      drawHpBar(ctx, 300, y + 17, 150, 9, mon.hp / mon.maxHp);
-      drawText(ctx, `${Math.ceil(mon.hp)}/${mon.maxHp}`, 458, y + 12, { size: 9, color: '#6a5a42' });
-
-      if (active) {
-        roundRect(ctx, 492, y + 12, 76, 20, 6);
-        ctx.fillStyle = '#3f6fb8';
-        ctx.fill();
-        drawText(ctx, 'EM COMBATE', 530, y + 22.5, { size: 7.5, align: 'center', baseline: 'middle', color: '#fff' });
-      } else if (mon.hp <= 0) {
-        drawText(ctx, 'DESMAIADO', 568, y + 16, { size: 8, align: 'right', color: '#a83a32' });
-      }
-    });
-  }
 }

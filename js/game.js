@@ -13,12 +13,14 @@ import {
   drawBox,
   drawKeyHint,
   drawMonster,
+  drawPauseScreen,
   drawText,
   drawTitle,
   drawTypeChip,
   drawWorldScene,
   ellipse,
   layoutText,
+  PAUSE_OPTIONS,
   roundRect,
 } from './draw.js';
 import { Battle } from './battle.js';
@@ -184,6 +186,7 @@ class Game {
     this.time = 0;
     this.dialog = null;
     this.starterMenu = null;
+    this.pause = null;
     this.battle = null;
     this.flash = 0;
     this.encounterCooldown = 0;
@@ -221,6 +224,10 @@ class Game {
       this.updateStarterMenu();
       return;
     }
+    if (this.pause) {
+      this.updatePause();
+      return;
+    }
     this.updateWorld(dt);
   }
 
@@ -236,6 +243,7 @@ class Game {
       this.drawWorld(ctx);
       if (this.starterMenu) this.drawStarterMenu(ctx);
       else if (this.dialog) this.drawDialog(ctx);
+      else if (this.pause) this.drawPause(ctx);
     }
 
     if (this.flash > 0) {
@@ -415,6 +423,155 @@ class Game {
     });
   }
 
+  // ------------------------------------------------------------- menu de pausa
+
+  openPause() {
+    this.pause = { screen: 'main', index: 0 };
+    this.sound.play('cursor');
+  }
+
+  closePause() {
+    this.pause = null;
+    this.sound.play('cancel');
+  }
+
+  bagItems() {
+    const items = [];
+    if (this.bag.potions > 0) items.push({ key: 'potion', label: `Poção ×${this.bag.potions}` });
+    if (this.bag.balls > 0) items.push({ key: 'ball', label: `SubQ Bola ×${this.bag.balls}` });
+    return items;
+  }
+
+  updatePause() {
+    const p = this.pause;
+    if (!p) return;
+
+    const up = this.input.wasPressed('ArrowUp', 'KeyW');
+    const down = this.input.wasPressed('ArrowDown', 'KeyS');
+    const confirm = this.input.wasPressed(...CONFIRM);
+    const cancel = this.input.wasPressed('Escape', 'KeyX', 'KeyQ');
+
+    if (p.screen === 'main') {
+      if (up || down) {
+        p.index = (p.index + (down ? 1 : -1) + PAUSE_OPTIONS.length) % PAUSE_OPTIONS.length;
+        this.sound.play('cursor');
+      }
+      if (cancel) {
+        this.closePause();
+        return;
+      }
+      if (confirm) {
+        this.sound.play('confirm');
+        if (p.index === 0) {
+          p.screen = 'party';
+          p.index = this.activeIndex;
+        } else if (p.index === 1) {
+          p.screen = 'bag';
+          p.index = 0;
+        } else {
+          this.closePause();
+        }
+      }
+      return;
+    }
+
+    if (p.screen === 'party') {
+      const count = this.party.length;
+      if (count && (up || down)) {
+        p.index = (p.index + (down ? 1 : -1) + count) % count;
+        this.sound.play('cursor');
+      }
+      if (cancel) {
+        p.screen = 'main';
+        this.sound.play('cancel');
+        return;
+      }
+      const mon = this.party[p.index];
+      if (confirm && mon) {
+        if (mon.hp <= 0) {
+          this.sound.play('bump');
+          this.toast = { text: `${mon.species.name} está desmaiado!`, t: 1.6 };
+        } else if (p.index === this.activeIndex) {
+          this.sound.play('cursor');
+          this.toast = { text: `${mon.species.name} já é o líder.`, t: 1.6 };
+        } else {
+          this.activeIndex = p.index;
+          this.sound.play('confirm');
+          this.toast = { text: `${mon.species.name} é agora o líder!`, t: 1.8 };
+        }
+      }
+      return;
+    }
+
+    if (p.screen === 'bag') {
+      const items = this.bagItems();
+      if (items.length && (up || down)) {
+        p.index = (p.index + (down ? 1 : -1) + items.length) % items.length;
+        this.sound.play('cursor');
+      }
+      if (cancel) {
+        p.screen = 'main';
+        this.sound.play('cancel');
+        return;
+      }
+      const item = items[p.index];
+      if (confirm && item) {
+        if (item.key === 'potion') {
+          p.screen = 'potion';
+          p.index = this.activeIndex;
+          this.sound.play('confirm');
+        } else {
+          this.sound.play('bump');
+          this.toast = { text: 'As SubQ Bolas só se usam em combate.', t: 1.8 };
+        }
+      }
+      return;
+    }
+
+    if (p.screen === 'potion') {
+      const count = this.party.length;
+      if (count && (up || down)) {
+        p.index = (p.index + (down ? 1 : -1) + count) % count;
+        this.sound.play('cursor');
+      }
+      if (cancel) {
+        p.screen = 'bag';
+        p.index = 0;
+        this.sound.play('cancel');
+        return;
+      }
+      const mon = this.party[p.index];
+      if (confirm && mon) {
+        if (mon.hp <= 0) {
+          this.sound.play('bump');
+          this.toast = { text: `${mon.species.name} está desmaiado!`, t: 1.6 };
+        } else if (mon.hp >= mon.maxHp) {
+          this.sound.play('bump');
+          this.toast = { text: `${mon.species.name} já está com a vida cheia.`, t: 1.6 };
+        } else {
+          const heal = Math.min(25, mon.maxHp - mon.hp);
+          mon.hp += heal;
+          this.bag.potions--;
+          this.sound.play('heal');
+          this.toast = { text: `${mon.species.name} recuperou ${heal} de vida!`, t: 1.8 };
+          if (this.bag.potions <= 0) {
+            p.screen = 'bag';
+            p.index = 0;
+          }
+        }
+      }
+    }
+  }
+
+  drawPause(ctx) {
+    drawPauseScreen(ctx, this.pause, {
+      party: this.party,
+      activeIndex: this.activeIndex,
+      bagItems: this.bagItems(),
+      time: this.time,
+    });
+  }
+
   // ------------------------------------------------------------- mundo
 
   updateWorld(dt) {
@@ -439,6 +596,11 @@ class Game {
       p.walk = -1;
       this.onStepComplete();
       if (this.battle) return;
+    }
+
+    if (this.input.wasPressed('Escape', 'KeyX')) {
+      this.openPause();
+      return;
     }
 
     if (this.input.wasPressed(...CONFIRM)) {

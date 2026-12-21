@@ -191,6 +191,133 @@ export function drawKeyHint(ctx, cx, cy, label, time) {
   ctx.restore();
 }
 
+export function drawCursor(ctx, x, y, color = '#c95b32') {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y - 6);
+  ctx.lineTo(x + 9, y);
+  ctx.lineTo(x, y + 6);
+  ctx.closePath();
+  ctx.fill();
+}
+
+export const PAUSE_OPTIONS = ['Equipa', 'Bolsa', 'Continuar'];
+
+// Ecrã de equipa partilhado pelo combate e pelo menu de pausa.
+export function drawPartyScreen(ctx, party, activeIndex, selectedIndex, opts = {}) {
+  const { title = 'A tua equipa', hint = 'E escolhe · Q volta', activeLabel = 'EM COMBATE', time = 0 } = opts;
+
+  ctx.fillStyle = 'rgba(8, 12, 16, 0.55)';
+  ctx.fillRect(0, 0, 640, 480);
+
+  drawBox(ctx, 40, 52, 560, 392);
+
+  drawText(ctx, title, 64, 72, { size: 20 });
+  drawText(ctx, hint, 576, 78, { size: 10, align: 'right', color: '#8a7a5a', weight: '400' });
+
+  party.forEach((mon, i) => {
+    const y = 104 + i * 52;
+    const sel = selectedIndex === i;
+    const active = i === activeIndex;
+
+    roundRect(ctx, 60, y, 520, 44, 8);
+    ctx.fillStyle = sel ? 'rgba(255, 203, 105, 0.45)' : 'rgba(255, 255, 255, 0.35)';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = sel ? '#3a2e1f' : 'rgba(58, 46, 31, 0.25)';
+    ctx.stroke();
+
+    drawMonster(ctx, mon.species, 92, y + 38, 32, { facing: 'right', time: time + i });
+    drawText(ctx, mon.species.name, 124, y + 8, { size: 14 });
+    drawText(ctx, `Nv. ${mon.level}`, 124, y + 26, { size: 10, color: '#6a5a42' });
+
+    drawHpBar(ctx, 300, y + 17, 150, 9, mon.hp / mon.maxHp);
+    drawText(ctx, `${Math.ceil(mon.hp)}/${mon.maxHp}`, 458, y + 12, { size: 9, color: '#6a5a42' });
+
+    if (active) {
+      roundRect(ctx, 492, y + 12, 76, 20, 6);
+      ctx.fillStyle = '#3f6fb8';
+      ctx.fill();
+      drawText(ctx, activeLabel, 530, y + 22.5, { size: 7.5, align: 'center', baseline: 'middle', color: '#fff' });
+    } else if (mon.hp <= 0) {
+      drawText(ctx, 'DESMAIADO', 568, y + 16, { size: 8, align: 'right', color: '#a83a32' });
+    }
+  });
+}
+
+export function drawPauseScreen(ctx, pause, opts = {}) {
+  const { party = [], activeIndex = 0, bagItems = [], time = 0 } = opts;
+
+  if (pause.screen === 'party' || pause.screen === 'potion') {
+    const potion = pause.screen === 'potion';
+    drawPartyScreen(ctx, party, activeIndex, pause.index, {
+      title: potion ? 'Usar Poção em quem?' : 'A tua equipa',
+      hint: potion ? 'E usar · Q voltar' : 'E escolher líder · Q voltar',
+      activeLabel: 'LÍDER',
+      time,
+    });
+    return;
+  }
+
+  ctx.fillStyle = 'rgba(10, 15, 20, 0.45)';
+  ctx.fillRect(0, 0, 640, 480);
+
+  if (pause.screen === 'bag') {
+    drawBox(ctx, 130, 110, 380, 270);
+    drawText(ctx, 'Bolsa', 320, 136, { size: 22, align: 'center' });
+
+    if (!bagItems.length) {
+      drawText(ctx, 'A bolsa está vazia...', 320, 222, { size: 15, align: 'center', color: '#6a5a42' });
+    }
+    bagItems.forEach((item, i) => {
+      const y = 196 + i * 40;
+      const sel = pause.index === i;
+      if (sel) {
+        roundRect(ctx, 162, y - 7, 316, 32, 8);
+        ctx.fillStyle = 'rgba(255, 203, 105, 0.45)';
+        ctx.fill();
+        drawCursor(ctx, 176, y + 9);
+      }
+      drawText(ctx, item.label, 200, y, { size: 16, color: sel ? '#2c2416' : '#6a5a42' });
+      if (item.key === 'ball') {
+        drawText(ctx, 'só em combate', 458, y + 2, {
+          size: 9,
+          align: 'right',
+          color: '#8a7a5a',
+          weight: '400',
+        });
+      }
+    });
+    drawText(ctx, 'E escolher · Q voltar', 320, 352, {
+      size: 10,
+      align: 'center',
+      color: '#8a7a5a',
+      weight: '400',
+    });
+    return;
+  }
+
+  drawBox(ctx, 190, 120, 260, 234);
+  drawText(ctx, 'Pausa', 320, 146, { size: 22, align: 'center' });
+  PAUSE_OPTIONS.forEach((label, i) => {
+    const y = 200 + i * 44;
+    const sel = pause.index === i;
+    if (sel) {
+      roundRect(ctx, 222, y - 7, 196, 32, 8);
+      ctx.fillStyle = 'rgba(255, 203, 105, 0.45)';
+      ctx.fill();
+      drawCursor(ctx, 236, y + 9);
+    }
+    drawText(ctx, label, 262, y, { size: 17, color: sel ? '#2c2416' : '#6a5a42' });
+  });
+  drawText(ctx, 'W/S mover · E escolher · Q fechar', 320, 330, {
+    size: 10,
+    align: 'center',
+    color: '#8a7a5a',
+    weight: '400',
+  });
+}
+
 // ---------------------------------------------------------------- cenário
 
 function drawGrassBase(ctx, px, py, x, y) {
