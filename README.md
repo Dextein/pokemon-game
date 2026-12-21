@@ -25,6 +25,7 @@ Depois abre <http://127.0.0.1:8080> no browser.
 | `W` `A` `S` `D` ou setas | Mover / escolher opções |
 | `E` (ou `Espaço` / `Enter`) | Interagir, confirmar, avançar diálogo |
 | `Q` (ou `Esc`) | Voltar |
+| `Esc` ou `X` | Abrir o menu de pausa |
 | `M` | Ligar / desligar o som |
 
 ## Estrutura
